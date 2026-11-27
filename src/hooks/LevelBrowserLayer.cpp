@@ -18,7 +18,7 @@ using namespace tulip::editor;
 
 static inline std::string s_savedUsername;
 
-void LevelBrowserLayerHook::refreshButton() {
+void LevelBrowserLayerHook::refreshButton(bool adjustMenu) {
 	if (m_fields->menuButton) m_fields->menuButton->removeFromParent();
 	std::string filename;
 	if (Mod::get()->getSettingValue<bool>("alternate-button")) {
@@ -66,10 +66,17 @@ void LevelBrowserLayerHook::refreshButton() {
 		}
 	});
 	menuButton->setScale(0.9f);
+	menuButton->setID("login-button"_spr);
 
 	m_fields->menuButton = menuButton;
 
 	if (auto menu = static_cast<CCMenu*>(this->getChildByIDRecursive("my-levels-menu"))) {
+	    if (adjustMenu) if (auto axis = typeinfo_cast<ColumnLayout*>(menu->getLayout())) {
+			axis->setGrowCrossAxis(true);
+			axis->setCrossAxisReverse(true);
+			menu->setAnchorPoint(ccp(0, 0.5));
+			menu->setPositionX(menu->getPositionX() - menuButton->getContentWidth() / 2);
+		}
 		menu->addChild(menuButton);
 		menu->updateLayout();
 	}
@@ -105,7 +112,7 @@ void LevelBrowserLayerHook::onLogin(Result<std::string> result) {
 			Mod::get()->setSavedValue("shown-globed-compatibility-popup", true);
 		}
 
-		this->refreshButton();
+		this->refreshButton(false);
 
 		LevelBrowserLayerUIHook::from(this)->onMyLevels();
 	}
@@ -178,7 +185,7 @@ void LevelBrowserLayerHook::onLogout(Result<> result) {
 
 		Notification::create("Logged out successfully!", nullptr)->show();
 	}
-	this->refreshButton();
+	this->refreshButton(false);
 }
 
 $override
@@ -222,6 +229,6 @@ bool LevelBrowserLayerHook::init(GJSearchObject* searchObject) {
 		// return true;
 	}
 
-	this->refreshButton();
+	this->refreshButton(true);
 	return true;
 }

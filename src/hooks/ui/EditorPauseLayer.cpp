@@ -124,6 +124,7 @@ void EditorPauseLayerUIHook::setupInfoMenu() {
         return;
     }
     label->setID("editor-collab-status"_spr);
+    label->setScale(0.5);
 
     if (auto menu = static_cast<CCMenu*>(this->querySelector("info-menu"))) {
         menu->addChild(label);

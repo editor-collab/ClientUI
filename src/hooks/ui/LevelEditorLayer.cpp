@@ -12,6 +12,7 @@ using namespace tulip::editor;
 void LevelEditorLayerUIHook::queueVisibility(bool visible) {
     Loader::get()->queueInMainThread([visible]() {
         if (auto editorUI = EditorUI::get()) {
+            if (!editorUI->getParent()) return;
             static_cast<EditorUIUIHook*>(editorUI)->setVisibility(visible);
         }
     });

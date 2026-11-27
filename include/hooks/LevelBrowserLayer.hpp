@@ -22,7 +22,7 @@ namespace tulip::editor {
             }
         };
 
-        void refreshButton();
+        void refreshButton(bool adjustMenu);
 
         void onLogin(Result<std::string> result);
         void onLogout(Result<> result);

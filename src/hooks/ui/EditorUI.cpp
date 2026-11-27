@@ -118,19 +118,19 @@ void EditorUIUIHook::setVisibility(bool show) {
     CCMenuItemSpriteExtra* hideUIToggle = static_cast<CCMenuItemSpriteExtra*>(this->querySelector("hjfod.betteredit/hide-ui-toggle"));
 
 	if (show) {
-        if (m_fields->savedButtonBar) {
-            this->toggleMode(m_fields->savedButtonBar);
-        }
-        else {
-            this->toggleMode(m_createButtonBar);
-        }
+        // if (m_fields->savedButtonBar) {
+        //     this->toggleMode(m_fields->savedButtonBar);
+        // }
+        // else {
+        //     this->toggleMode(m_createButtonBar);
+        // }
 		this->showUI(true);
 		this->m_playtestBtn->setVisible(true);
         if (hideUIToggle) hideUIToggle->setVisible(true);
 	}
 	else {
-        m_fields->savedButtonBar = m_customTabBar;
-        this->toggleMode(m_editButtonBar);
+        // m_fields->savedButtonBar = m_customTabBar;
+        // this->toggleMode(m_editButtonBar);
 		this->showUI(false);
 		this->m_playtestBtn->setVisible(false);
         if (hideUIToggle) hideUIToggle->setVisible(false);
