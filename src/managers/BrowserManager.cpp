@@ -2,7 +2,6 @@
 #include <managers/LocalManager.hpp>
 #include <data/LevelEntry.hpp>
 #include <utils/CryptoHelper.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
 
 using namespace tulip::editor;
 using namespace geode::prelude;
@@ -64,7 +63,7 @@ public:
 
         std::vector<Ref<ReflectedLevel>> m_myLevels;
 
-        std::unordered_map<int, std::string> m_levelIdKeys;
+        std::unordered_map<std::string, std::string> m_levelIdKeys;
 
         ShadowLevel* getShadowLevel(ReflectedLevel* level);
         ReflectedLevel* getReflectedLevel(ShadowLevel* level);
@@ -139,9 +138,7 @@ void BrowserManager::Impl::init() {
     auto& container = Mod::get()->getSaveContainer();
     if (container.contains("level-keys")) {
         for (auto& [id, value] : container["level-keys"]) {
-            if (GEODE_UNWRAP_IF_OK(levelId, numFromString<int>(id))) {
-                this->reflected.m_levelIdKeys[levelId] = value.asString().unwrapOrDefault();
-            }
+            this->reflected.m_levelIdKeys[id] = value.asString().unwrapOrDefault();
         }
     }
     // auto accountId = GJAccountManager::get()->m_accountID;
@@ -150,7 +147,7 @@ void BrowserManager::Impl::init() {
     //         if (GEODE_UNWRAP_IF_OK(entry, value.as<LevelEntry>())) {
     //             if (auto reflectedLevel = static_cast<ReflectedLevel*>(EditorIDs::getLevelByID(entry.uniqueId))) {
     //                 auto shadowLevel = reflected.createShadowLevel(reflectedLevel);
-                    
+
     //                 if (accountId == entry.hostAccountId) {
     //                     shadow.addMyLevel(shadowLevel, std::move(entry));
     //                 }
@@ -160,7 +157,7 @@ void BrowserManager::Impl::init() {
     //             }
     //             else {
     //                 auto shadowLevel = ShadowLevel::create();
-                    
+
     //                 if (accountId == entry.hostAccountId) {
     //                     shadow.addMyLevel(shadowLevel, std::move(entry));
     //                 }
@@ -313,7 +310,7 @@ void BrowserManager::Impl::Shadow::updateMyLevels(std::vector<LevelEntry>&& entr
         auto localLevels = CCArrayExt<GJGameLevel*>(LocalLevelManager::get()->m_localLevels);
 
         if (auto it = std::find_if(localLevels.begin(), localLevels.end(), [&](auto& localLevel) {
-            auto id = EditorIDs::getID(localLevel);
+            auto id = localLevel->m_autoBackupID;
             auto& keys = this->reflected->m_levelIdKeys;
             // log::debug("Checking level with id {} and key {}, name {}", id, entry.key, localLevel->m_levelName);
             // log::debug("Level key: {}", keys.contains(id) ? keys[id] : "not found");
@@ -324,7 +321,7 @@ void BrowserManager::Impl::Shadow::updateMyLevels(std::vector<LevelEntry>&& entr
 
             if (auto shadowLevel = this->reflected->getShadowLevel(reflectedLevel)) {
                 //////// log::debug("shadow level {} already exists for reflected level {}", shadowLevel, reflectedLevel);
-                
+
                 this->addMyLevel(shadowLevel, std::move(entry));
             }
             else {
@@ -337,7 +334,7 @@ void BrowserManager::Impl::Shadow::updateMyLevels(std::vector<LevelEntry>&& entr
         else {
             auto shadowLevel = ShadowLevel::create();
             //////// log::debug("creating new shadow level {} for level name {}", shadowLevel, entry.settings.title);
-            
+
             this->addMyLevel(shadowLevel, std::move(entry));
         }
     }
@@ -351,7 +348,7 @@ void BrowserManager::Impl::Shadow::updateSharedLevels(std::vector<LevelEntry>&& 
         auto localLevels = CCArrayExt<GJGameLevel*>(LocalLevelManager::get()->m_localLevels);
 
         if (auto it = std::find_if(localLevels.begin(), localLevels.end(), [&](auto& localLevel) {
-            auto id = EditorIDs::getID(localLevel);
+            auto id = localLevel->m_autoBackupID;
             auto& keys = this->reflected->m_levelIdKeys;
             // log::debug("Checking level with id {} and key {}, name {}", id, entry.key, localLevel->m_levelName);
             // log::debug("Level key: {}", keys.contains(id) ? keys[id] : "not found");
@@ -362,7 +359,7 @@ void BrowserManager::Impl::Shadow::updateSharedLevels(std::vector<LevelEntry>&& 
 
             if (auto shadowLevel = this->reflected->getShadowLevel(reflectedLevel)) {
                 //  log::debug("shadow level {} already exists for reflected level {}", shadowLevel, reflectedLevel);
-                
+
                 this->addSharedLevel(shadowLevel, std::move(entry));
             }
             else {
@@ -375,7 +372,7 @@ void BrowserManager::Impl::Shadow::updateSharedLevels(std::vector<LevelEntry>&& 
         else {
             auto shadowLevel = ShadowLevel::create();
             // log::debug("creating new shadow level {} for level name {}", shadowLevel, entry.settings.title);
-            
+
             this->addSharedLevel(shadowLevel, std::move(entry));
         }
     }
@@ -454,7 +451,7 @@ ShadowLevel* BrowserManager::Impl::Reflected::removeShadowLevel(ReflectedLevel* 
 ReflectedLevel* BrowserManager::Impl::Reflected::createReflectedLevel(ShadowLevel* level, LevelEntry& entry) {
     auto reflectedLevel = ReflectedLevel::create();
 
-    auto id = EditorIDs::getID(reflectedLevel);
+    auto id = level->m_autoBackupID;
     m_levelIdKeys[id] = entry.key;
     Mod::get()->getSaveContainer()["level-keys"][fmt::format("{}", id)] = entry.key;
 
@@ -467,6 +464,7 @@ ReflectedLevel* BrowserManager::Impl::Reflected::createReflectedLevel(ShadowLeve
     reflectedLevel->m_levelLength = level->m_levelLength;
     reflectedLevel->m_audioTrack = level->m_audioTrack;
     reflectedLevel->m_sfxIDs = level->m_sfxIDs;
+    reflectedLevel->m_autoBackupID = id;
     return reflectedLevel;
 }
 
@@ -476,7 +474,7 @@ ReflectedLevel* BrowserManager::Impl::Reflected::removeReflectedLevel(ShadowLeve
             auto reflectedLevel = it->first;
             m_shadowMapping.erase(it);
 
-            auto id = EditorIDs::getID(reflectedLevel);
+            auto id = reflectedLevel->m_autoBackupID;
             m_levelIdKeys.erase(id);
             Mod::get()->getSaveContainer()["level-keys"].erase(fmt::format("{}", id));
             return reflectedLevel;
@@ -525,7 +523,7 @@ std::variant<ReflectedLevel*, ShadowLevel*, GJGameLevel*> BrowserManager::Impl::
 }
 
 void BrowserManager::Impl::Reflected::initializeKey(ReflectedLevel* level, LevelEntry const& entry) {
-    auto id = EditorIDs::getID(level);
+    auto id = level->m_autoBackupID;
     m_levelIdKeys[id] = entry.key;
     Mod::get()->getSaveContainer()["level-keys"][fmt::format("{}", id)] = entry.key;
 }
@@ -566,7 +564,7 @@ bool BrowserManager::Impl::isMyLevel(GJGameLevel* level) {
     auto variant = reflected.convertLevel(level);
     return std::visit(makeVisitor {
         [&](ShadowLevel* shadowLevel) { return shadow.isMyLevel(shadowLevel); },
-        [&](ReflectedLevel* reflectedLevel) { 
+        [&](ReflectedLevel* reflectedLevel) {
             auto shadowLevel = reflected.getShadowLevel(reflectedLevel);
             if (shadowLevel) {
                 return shadow.isMyLevel(shadowLevel);
@@ -707,7 +705,7 @@ void BrowserManager::Impl::setLevelValues(GJGameLevel* level, LevelEntry const& 
 void BrowserManager::Impl::saveLevel(GJGameLevel* level, bool insert, bool override) {
     auto variant = reflected.convertLevel(level);
     std::visit(makeVisitor {
-        [&](ShadowLevel* shadowLevel) { 
+        [&](ShadowLevel* shadowLevel) {
             auto reflectedLevel = reflected.getReflectedLevel(shadowLevel);
             if (!reflectedLevel) {
                 auto entry = shadow.getLevelEntry(shadowLevel);

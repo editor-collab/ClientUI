@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Geode/Geode.hpp>  
+#include <Geode/Geode.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 
@@ -11,7 +11,7 @@ namespace tulip::editor {
     struct LevelBrowserLayerHook : Modify<LevelBrowserLayerHook, LevelBrowserLayer> {
         struct Fields {
             geode::Ref<CCMenuItemSpriteExtra> menuButton = nullptr;
-            geode::async::TaskHolder<bool> modPageTask;
+            geode::async::TaskHolder<void> modPageTask;
 
             geode::async::TaskHolder<web::WebResponse> adminTask;
             geode::async::TaskHolder<Result<std::string>> loginListener;

@@ -1,5 +1,4 @@
 #include <hooks/ui/LevelBrowserLayer.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
 #include <managers/WebManager.hpp>
 #include <managers/BrowserManager.hpp>
 #include <managers/CellManager.hpp>
@@ -72,7 +71,7 @@ void LevelBrowserLayerUIHook::onMyLevels() {
 
     if (!Mod::get()->getSavedValue<bool>("shown-my-levels-tutorial")) {
         geode::createQuickPopup(
-            "Editor Collab", 
+            "Editor Collab",
             "Here you can find <cd>your shared levels</c>. Open one of them to <cl>join the level</c> and <co>start editing</c>.",
             "OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, true
         );
@@ -103,7 +102,7 @@ void LevelBrowserLayerUIHook::onSharedWithMe() {
 
     if (!Mod::get()->getSavedValue<bool>("shown-shared-with-me-tutorial")) {
         geode::createQuickPopup(
-            "Editor Collab", 
+            "Editor Collab",
             "Here you can find <cd>levels shared with you</c>. Open one of them to <cl>join the level</c> and <co>start editing</c>.",
             "OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, true
         );
@@ -264,7 +263,7 @@ void LevelBrowserLayerUIHook::loadLevelsFinished(CCArray* levels, char const* id
 //         newLevels->addObject(level);
 //     }
 //     this->setupLevelBrowser(newLevels);
-    
+
 //     for (auto cell : CCArrayExt<LevelCell*>(m_list->m_listView->m_tableView->m_cellArray)) {
 //         auto correspondingEntry = std::find_if(entries.begin(), entries.end(), [=](auto const& entry) {
 //             return EditorIDs::getID(cell->m_level) == entry.uniqueId;

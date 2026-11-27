@@ -17,7 +17,7 @@ bool EditorPauseLayerUIHook::init(LevelEditorLayer* editorLayer) {
 
     if (Mod::get()->getSavedValue<bool>("shown-editor-pause-tutorial") == false) {
         auto popup = geode::createQuickPopup(
-            "Editor Collab", 
+            "Editor Collab",
             "Here you can <ca>playtest (or in LDM)</c> or <cg>save the level</c> to your local. "
             "Also at the <cp>bottom</c>, you can find the <cb>User List</c> button.",
             "OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, false
@@ -26,7 +26,7 @@ bool EditorPauseLayerUIHook::init(LevelEditorLayer* editorLayer) {
         popup->show();
         Mod::get()->setSavedValue("shown-editor-pause-tutorial", true);
     }
-    
+
     this->setupGuidelinesMenu();
     this->setupInfoMenu();
     this->setupResumeMenu();
@@ -47,9 +47,9 @@ void EditorPauseLayerUIHook::setupGuidelinesMenu() {
     if (auto entry = BrowserManager::get()->getOnlineEntry(m_editorLayer->m_level)) {
         auto accountId = GJAccountManager::get()->m_accountID;
         auto setting = &entry->settings;
-        
+
         if (
-            setting->hideUsers == false || 
+            setting->hideUsers == false ||
             entry->hostAccountId == GJAccountManager::get()->m_accountID ||
             setting->getUserType(GJAccountManager::get()->m_username) == DefaultSharingType::Admin
         ) {
@@ -82,7 +82,7 @@ void EditorPauseLayerUIHook::setupInfoMenu() {
             objectLabel->setString(str.c_str());
         }
     }
-    
+
     CCLabelBMFont* label = nullptr;
     if (auto entry = BrowserManager::get()->getOnlineEntry(m_editorLayer->m_level)) {
         auto sharingType = entry->settings.defaultSharing;
@@ -124,12 +124,6 @@ void EditorPauseLayerUIHook::setupInfoMenu() {
         return;
     }
     label->setID("editor-collab-status"_spr);
-
-    label->setLayoutOptions(
-        AxisLayoutOptions::create()
-            ->setScaleLimits(0.1f, 0.5f)
-            ->setBreakLine(true)
-    );
 
     if (auto menu = static_cast<CCMenu*>(this->querySelector("info-menu"))) {
         menu->addChild(label);
@@ -183,7 +177,7 @@ void EditorPauseLayerUIHook::setupResumeMenu() {
 void EditorPauseLayerUIHook::onPlay(cocos2d::CCObject* sender) {
     if (m_fields->playLock) return;
     m_fields->playLock = true;
-    
+
     m_editorLayer->m_level->m_lowDetailMode = false;
 	m_editorLayer->m_level->m_lowDetailModeToggled = false;
 
@@ -206,24 +200,27 @@ void EditorPauseLayerUIHook::onExitWithoutPrompt(cocos2d::CCObject* sender) {
     if (LevelManager::get()->hasJoinedLevelKey()) {
         GameManager::get()->m_sceneEnum = 3;
     }
-    
+
     EditorPauseLayer::onExitEditor(sender);
 }
 
-void EditorPauseLayerUIHook::saveLevel() {
-    EditorPauseLayer::saveLevel();
+// void EditorPauseLayerUIHook::saveLevel() {
+//     EditorPauseLayer::saveLevel();
 
-    // if (LevelManager::get()->getJoinedLevelKey().has_value()) {
-    //     BrowserManager::get()->saveLevel(m_editorLayer->m_level, false);
-    // }
-}
+//     // if (LevelManager::get()->getJoinedLevelKey().has_value()) {
+//     //     BrowserManager::get()->saveLevel(m_editorLayer->m_level, false);
+//     // }
+// }
 
 void EditorPauseLayerUIHook::onSaveToLocal(cocos2d::CCObject* sender) {
     if (m_fields->playLock) return;
     m_fields->playLock = true;
 
-    EditorPauseLayer::saveLevel();
-    BrowserManager::get()->saveLevel(m_editorLayer->m_level, true, false);
+    LocalLevelManager::get()->waitForSave(30.0);
+    if (m_editorLayer) {
+        m_editorLayer->saveLevel();
+        BrowserManager::get()->saveLevel(m_editorLayer->m_level, true, false);
+    }
 
     m_fields->playLock = false;
 }

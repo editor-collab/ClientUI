@@ -16,9 +16,6 @@ namespace tulip::editor {
         $override
         bool init(LevelEditorLayer* editorLayer);
 
-        $override
-        void saveLevel();
-        
         void setupGuidelinesMenu();
         void setupInfoMenu();
         void setupResumeMenu();

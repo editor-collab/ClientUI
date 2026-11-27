@@ -4,7 +4,6 @@
 #include <managers/BrowserManager.hpp>
 #include <managers/WebManager.hpp>
 #include <Geode/loader/Dispatch.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
 #include <lavender/Lavender.hpp>
 
 using namespace geode::prelude;
@@ -47,7 +46,7 @@ struct ExitHook : Modify<ExitHook, GameManager> {
 				}
 			);
 			LevelManager::get()->leaveLevelAbnormal();
-		}	
+		}
 		GameManager::returnToLastScene(level);
 	}
 };
@@ -57,7 +56,7 @@ struct ExitHook : Modify<ExitHook, GameManager> {
 struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 	struct Fields {
 		bool m_textChanged = false;
-		
+
 		CCMenuItemSpriteExtra* m_joinButton = nullptr;
 		CCSprite* m_joinButtonSprite = nullptr;
 		CCMenuItemSpriteExtra* m_deleteButton = nullptr;
@@ -82,7 +81,7 @@ struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 				m_notification->cancel();
 			}
 		}
-	};	
+	};
 
 	$override
 	void textChanged(CCTextInputNode* input) {
@@ -118,7 +117,7 @@ struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 				"Cancel", "OK", [=, this](FLAlertLayer* layer, bool btn2) {
 					if (btn2) {
 						m_fields->joinCancelToken->cancel();
-						
+
 						if (m_fields->m_notification) {
 							m_fields->m_notification->cancel();
 							m_fields->m_notification = nullptr;
@@ -181,13 +180,13 @@ struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 		if (!entry) return true;
 
 		if (!BrowserManager::get()->isShadowLevel(m_level)) return true;
-		
+
 		auto menu = static_cast<CCMenu*>(this->getChildByIDRecursive("level-edit-menu"));
 		if (!menu) return true;
 
 		if (!Mod::get()->getSavedValue<bool>("shown-edit-level-tutorial")) {
 			geode::createQuickPopup(
-				"Editor Collab", 
+				"Editor Collab",
 				"Here you can <cy>join the level</c>! If you have <cl>Editor</c> or <cf>Admin</c> permissions, you can <co>edit</c> the <cb>level name and description</c> too.",
 				"OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, true
 			);
@@ -269,7 +268,7 @@ struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 				else {
 					this->joinLevel(levelKey);
 				}
-				
+
 			},
 			.child = new ui::Sprite {
 				.store = reinterpret_cast<CCNode**>(&m_fields->m_joinButtonSprite),
@@ -304,7 +303,7 @@ struct EditLevelLayerHook : Modify<EditLevelLayerHook, EditLevelLayer> {
 			});
 		}
 
-		
+
 
 		auto gen = new ui::Container {
 			.size = menu->getContentSize(),

@@ -11,6 +11,7 @@
 #include <ui/ClubstepBackground.hpp>
 #include <managers/WebManager.hpp>
 #include <Geode/ui/GeodeUI.hpp>
+#include <dankmeme.argon/argon.hpp>
 
 using namespace geode::prelude;
 using namespace tulip::editor;
@@ -211,7 +212,7 @@ bool LevelBrowserLayerHook::init(GJSearchObject* searchObject) {
 			"<cg>Editor Collab</c> mod <cr>is not loaded</c>, <cf>Editor Collab UI</c> requires the mod to function.",
 			"OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {
 				if (auto task = geode::openInfoPopup("alk.editor-collab")) {
-					m_fields->modPageTask.spawn(std::move(*task), [=](auto res) {
+					m_fields->modPageTask.spawn(std::move(*task), [=]() {
 
 					});
 				}

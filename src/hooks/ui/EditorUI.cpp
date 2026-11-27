@@ -6,7 +6,7 @@
 #include <ui/LevelUserList.hpp>
 #include <lavender/Lavender.hpp>
 #include <managers/WebManager.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <Geode/loader/Dispatch.hpp>
 
 using namespace geode::prelude;
 using namespace tulip::editor;
@@ -21,7 +21,7 @@ bool EditorUIUIHook::init(LevelEditorLayer* editorLayer) {
 
     if (Mod::get()->getSavedValue<bool>("shown-share-introduction-popup") == false) {
         auto popup = geode::createQuickPopup(
-            "Editor Collab", 
+            "Editor Collab",
             "To <cg>share</c> your levels, press the <cj>Share Button</c> at the <cp>top right corner</c> of the editor to open the <cb>Share Popup</c>.",
             "OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, false
         );
@@ -65,7 +65,7 @@ bool EditorUIUIHook::init(LevelEditorLayer* editorLayer) {
                         if (isBtn2)  {
                             (void)BuyPopup::create();
                         }
-                    }, true);   
+                    }, true);
                 }
                 else {
                     (void)BuyPopup::create();
@@ -83,7 +83,7 @@ bool EditorUIUIHook::init(LevelEditorLayer* editorLayer) {
 
     auto button = gen->get();
     m_fields->m_shareButton = static_cast<CCMenuItemSpriteExtra*>(button);
-    m_uiItems->addObject(button);    
+    m_uiItems->addObject(button);
 
     if (auto menu = static_cast<CCMenu*>(this->getChildByIDRecursive("settings-menu"))) {
         menu->addChild(button);
@@ -100,7 +100,7 @@ bool EditorUIUIHook::init(LevelEditorLayer* editorLayer) {
 
 void EditorUIUIHook::showUI(bool show) {
     show = show && m_fields->visibility;
-    EditorUI::showUI(show);    
+    EditorUI::showUI(show);
     if (m_fields->m_shareButton) {
         m_fields->m_shareButton->setVisible(show);
     }

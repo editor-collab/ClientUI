@@ -1,14 +1,14 @@
 {
-	"geode": "5.9.0",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "alk.editor-collab-ui",
 	"name": "Editor Collab UI",
-	"version": "0.3.12-alpha",
+	"version": "0.3.13-alpha",
 	"developer": "alk",
 	"description": "UI for the Editor Collab mod",
 	"resources": {
@@ -29,20 +29,16 @@
 		"utility"
     ],
 	"dependencies": {
-		"cvolton.level-id-api": {
-			"version": "2.0.0-beta.1",
-			"required": true
-		},
 		"geode.node-ids": {
-            "version": ">=1.22.0-beta.1",
-            "required": true
-        },
+        "version": ">=1.22.0-beta.1",
+        "required": true
+    },
 		"alk.editor-collab": {
 			"version": ">=0.3.9-alpha",
 			"required": false
 		},
-		"alk.better-touch-prio": {
-			"version": ">=1.0.6",
+		"dankmeme.argon": {
+		  "version": ">=2.0.0-beta.1",
 			"required": true
 		}
 	},

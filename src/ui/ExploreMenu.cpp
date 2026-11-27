@@ -96,7 +96,7 @@ void ExploreMenu::onDeleteLast(cocos2d::CCObject* sender) {
 void ExploreMenu::onOpenBrowser(cocos2d::CCObject* sender) {
     auto searchObject = GJSearchObject::create(SearchType::MyLevels);
     searchObject->m_page = std::min<int>(GameManager::get()->getIntGameVariable("0091"), 999);
-    CCDirector::get()->pushScene(CCTransitionFade::create(.5f, 
+    CCDirector::get()->pushScene(CCTransitionFade::create(.5f,
         LevelBrowserLayer::scene(searchObject)
     ));
 }
@@ -217,11 +217,11 @@ void ExploreMenu::createExploreBanner(cocos2d::CCSize const& size) {
         enterSprite, this, menu_selector(ExploreMenu::onJoinCode)
     );
     enterButton->setID("enter-button");
-    
+
     auto inputWidth = size.width - label->getScaledContentSize().width - enterButton->getScaledContentSize().width - 40.f;
 
     m_textInput = TextInput::create(inputWidth, "Room Code");
-    m_textInput->getInputNode()->setLabelPlaceholderScale(.6f);
+    m_textInput->setPlaceholderScale(.6f);
     m_textInput->setID("enter-text-input");
     m_textInput->setCallback([&](std::string const& code) {
         std::string filtered;
@@ -233,7 +233,7 @@ void ExploreMenu::createExploreBanner(cocos2d::CCSize const& size) {
             filtered = code;
         }
 
-        m_textInput->getInputNode()->setVisible(filtered.size() == 0);
+        m_textInput->setVisible(filtered.size() == 0);
         if (filtered.size() > 4) {
             m_codeLabel->setString((filtered.substr(0, 4) + "-" + filtered.substr(4, filtered.size())).c_str());
         }
@@ -252,13 +252,13 @@ void ExploreMenu::createExploreBanner(cocos2d::CCSize const& size) {
 void ExploreMenu::createList(cocos2d::CCSize const& size, bool isExplore) {
     auto list = std::vector<DiscoverableLevel>{};
     list.push_back(DiscoverableLevel{
-        LevelKey(), "Test Level", "Test Host", 0, false, 
+        LevelKey(), "Test Level", "Test Host", 0, false,
     });
     list.push_back(DiscoverableLevel{
         LevelKey(), "Test Level 2", "Test Host 2", 0, true,
     });
     // auto& list = isExplore ? EditorLoop::get()->m_discoverableLevels : EditorLoop::get()->m_lastLevels;
-    
+
     m_list = GenericList::create(size, [=, this](int idx) -> CCNode* {
         // auto& list = isExplore ? EditorLoop::get()->m_discoverableLevels : EditorLoop::get()->m_lastLevels;
 
@@ -284,7 +284,7 @@ void ExploreMenu::createList(cocos2d::CCSize const& size, bool isExplore) {
             playerLabel->setID("player-label");
             layer->addChildAtPosition(playerLabel, Anchor::Left, ccp(nameLabel->getScaledContentSize().width + 15.f, 1.0));
         }
-        
+
         auto hostLabel = CCLabelBMFont::create(("by " + item.m_hostName).c_str(), "goldFont.fnt");
 		hostLabel->limitLabelWidth(240.0, 0.4, 0.0);
 		hostLabel->setAnchorPoint(CCPointMake(0.0f, 1.0f));

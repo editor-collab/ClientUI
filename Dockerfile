@@ -1,209 +1,115 @@
 # syntax=docker/dockerfile:1.6
 
-ARG MOD_ID
-ARG CPM_CACHE_DIR
-ARG SDK_VERSION=latest
-ARG BINDINGS=geode-sdk/bindings
-ARG GIT_INVALIDATE_CLONE=0
+ARG SDK_VERSION=6.0.0-alpha.1
 
-FROM prevter/geode-sdk:android-${SDK_VERSION} AS build-repositories
-ARG BINDINGS
-ARG GIT_INVALIDATE_CLONE
+FROM ghcr.io/geode-sdk/sdk:android-$SDK_VERSION AS build-android32
 
 WORKDIR /workspace
-
-RUN echo "Cloning Bindings (invalidate=${GIT_INVALIDATE_CLONE})" && \
-    git clone https://github.com/${BINDINGS} --depth=1 bindings
-
-WORKDIR /workspace/bindings/codegen
-
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=android32 \
-    cmake -G Ninja -B build \
-    -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-    && cmake --build build --parallel \
-    && cp build/Codegen /workspace/
-
-
-FROM prevter/geode-sdk:android-${SDK_VERSION} AS build-android32
-ARG MOD_ID
-ARG CPM_CACHE_DIR
-
-COPY --from=build-repositories /workspace/bindings /workspace/bindings
-COPY --from=build-repositories /workspace/Codegen /workspace/project/build/bindings/codegen/Codegen
-
-WORKDIR /workspace/project
 COPY . .
 
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=android32 \
-    cmake -G Ninja -B build \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-      -DGEODE_BINDINGS_REPO_PATH=/workspace/bindings \
-      -DGEODE_DONT_INSTALL_MODS=ON \
-      -DCMAKE_TOOLCHAIN_FILE=/opt/android-ndk/build/cmake/android.toolchain.cmake \
-      -DANDROID_ABI=armeabi-v7a \
-      -DANDROID_PLATFORM=android-23 \
-      -DANDROID_STL=c++_shared \
-    && cmake --build build --parallel \
-    && ls build \
-    && cp build/${MOD_ID}.geode /workspace/ \
-    && ls build \
-    && cp build/${MOD_ID}.android32.debug.so /workspace/
+RUN --mount=type=cache,target=/cpm-cache,id=cpm-android32 \
+    --mount=type=cache,target=/opt/sccache/cache,id=sccache-android32 \
+    --mount=type=bind,from=bindings,target=/bindings \
+    cmake --preset android32-cache --presets-file /docker/CMakePresets.json \
+    && cmake --build --preset android32-cache --presets-file /docker/CMakePresets.json \
+    && sccache --show-stats
 
 FROM scratch AS export-android32
-ARG MOD_ID
-COPY --from=build-android32 /workspace/${MOD_ID}.geode .
-COPY --from=build-android32 /workspace/${MOD_ID}.android32.debug.so .
+COPY --from=build-android32 /workspace/build-android32/*.geode .
+COPY --from=build-android32 /workspace/build-android32/*.debug.so .
 
-# Android 64
-FROM prevter/geode-sdk:android-${SDK_VERSION} AS build-android64
-ARG MOD_ID
-ARG CPM_CACHE_DIR
 
-COPY --from=build-repositories /workspace/bindings /workspace/bindings
-COPY --from=build-repositories /workspace/Codegen /workspace/project/build/bindings/codegen/Codegen
+FROM ghcr.io/geode-sdk/sdk:android-$SDK_VERSION AS build-android64
 
-WORKDIR /workspace/project
+WORKDIR /workspace
 COPY . .
 
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=android64 \
-    cmake -G Ninja -B build \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-      -DGEODE_BINDINGS_REPO_PATH=/workspace/bindings \
-      -DGEODE_DONT_INSTALL_MODS=ON \
-      -DCMAKE_TOOLCHAIN_FILE=/opt/android-ndk/build/cmake/android.toolchain.cmake \
-      -DANDROID_ABI=arm64-v8a \
-      -DANDROID_PLATFORM=android-23 \
-      -DANDROID_STL=c++_shared \
-    && cmake --build build --parallel \
-    && ls build \
-    && cp build/${MOD_ID}.geode /workspace/ \
-    && ls build \
-    && cp build/${MOD_ID}.android64.debug.so /workspace/
+RUN --mount=type=cache,target=/cpm-cache,id=cpm-android64 \
+    --mount=type=cache,target=/opt/sccache/cache,id=sccache-android64 \
+    --mount=type=bind,from=bindings,target=/bindings \
+    cmake --preset android64-cache --presets-file /docker/CMakePresets.json \
+    && cmake --build --preset android64-cache --presets-file /docker/CMakePresets.json \
+    && sccache --show-stats
 
 FROM scratch AS export-android64
-ARG MOD_ID
-COPY --from=build-android64 /workspace/${MOD_ID}.geode .
-COPY --from=build-android64 /workspace/${MOD_ID}.android64.debug.so .
+COPY --from=build-android64 /workspace/build-android64/*.geode .
+COPY --from=build-android64 /workspace/build-android64/*.debug.so .
 
 
-FROM prevter/geode-sdk:ios-${SDK_VERSION} AS build-ios
-ARG MOD_ID
-ARG CPM_CACHE_DIR
+FROM ghcr.io/geode-sdk/sdk:ios-$SDK_VERSION AS build-ios
 
-COPY --from=build-repositories /workspace/bindings /workspace/bindings
-COPY --from=build-repositories /workspace/Codegen /workspace/project/build/bindings/codegen/Codegen
-
-WORKDIR /workspace/project
+WORKDIR /workspace
 COPY . .
 
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=ios \
-    cmake -G Ninja -B build \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-      -DGEODE_BINDINGS_REPO_PATH=/workspace/bindings \
-      -DGEODE_DONT_INSTALL_MODS=ON \
-      -DGEODE_IOS_SDK="${CMAKE_OSX_SYSROOT}" \
-    && cmake --build build --parallel \
-    && ls build \
-    && cp build/${MOD_ID}.geode /workspace/ \
-    && cp -r build/${MOD_ID}.ios.debug.dylib /workspace/
+RUN --mount=type=cache,target=/cpm-cache,id=cpm-ios \
+    --mount=type=cache,target=/opt/sccache/cache,id=sccache-ios \
+    --mount=type=bind,from=bindings,target=/bindings \
+    cmake --preset ios-cache --presets-file /docker/CMakePresets.json \
+    && cmake --build --preset ios-cache --presets-file /docker/CMakePresets.json \
+    && sccache --show-stats
 
 FROM scratch AS export-ios
-ARG MOD_ID
-COPY --from=build-ios /workspace/${MOD_ID}.geode .
-COPY --from=build-ios /workspace/${MOD_ID}.ios.debug.dylib .
+COPY --from=build-ios /workspace/build-ios/*.geode .
+COPY --from=build-ios /workspace/build-ios/*.debug.dylib .
 
 
-# MacOS
-FROM prevter/geode-sdk:macos-${SDK_VERSION} AS build-macos
-ARG MOD_ID
-ARG CPM_CACHE_DIR
+FROM ghcr.io/geode-sdk/sdk:macos-$SDK_VERSION AS build-mac
 
-COPY --from=build-repositories /workspace/bindings /workspace/bindings
-COPY --from=build-repositories /workspace/Codegen /workspace/project/build/bindings/codegen/Codegen
-
-WORKDIR /workspace/project
+WORKDIR /workspace
 COPY . .
 
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=macos \
-    cmake -G Ninja -B build \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
-      -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-      -DGEODE_BINDINGS_REPO_PATH=/workspace/bindings \
-      -DGEODE_DONT_INSTALL_MODS=ON \
-    && cmake --build build --parallel \
-    && cp build/${MOD_ID}.geode /workspace/ \
-    && cp -r build/${MOD_ID}.debug.dylib /workspace/
+RUN --mount=type=cache,target=/cpm-cache,id=cpm-mac \
+    --mount=type=cache,target=/opt/sccache/cache,id=sccache-mac \
+    --mount=type=bind,from=bindings,target=/bindings \
+    cmake --preset mac-cache --presets-file /docker/CMakePresets.json \
+    && cmake --build --preset mac-cache --presets-file /docker/CMakePresets.json \
+    && sccache --show-stats
 
-FROM scratch AS export-macos
-ARG MOD_ID
-COPY --from=build-macos /workspace/${MOD_ID}.geode .
-COPY --from=build-macos /workspace/${MOD_ID}.debug.dylib .
+FROM scratch AS export-mac
+COPY --from=build-mac /workspace/build-mac/*.geode .
+COPY --from=build-mac /workspace/build-mac/*.debug.dylib .
 
-# Windows
-FROM prevter/geode-sdk:windows-${SDK_VERSION} AS build-windows
-ARG MOD_ID
-ARG CPM_CACHE_DIR
 
-COPY --from=build-repositories /workspace/bindings /workspace/bindings
-COPY --from=build-repositories /workspace/Codegen /workspace/project/build/bindings/codegen/Codegen
+FROM ghcr.io/geode-sdk/sdk:windows-$SDK_VERSION AS build-win
 
-WORKDIR /workspace/project
+WORKDIR /workspace
 COPY . .
 
-RUN --mount=type=cache,target=/workspace/cpm-cache \
-    --mount=type=cache,target=/workspace/project/build,id=windows \
-    cmake -G Ninja -B build \
-      -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-      -DCPM_SOURCE_CACHE=/workspace/cpm-cache \
-      -DGEODE_BINDINGS_REPO_PATH=/workspace/bindings \
-      -DCMAKE_TOOLCHAIN_FILE=/root/.local/share/Geode/cross-tools/clang-msvc-sdk/clang-msvc.cmake \
-      -DSPLAT_DIR=/root/.local/share/Geode/cross-tools/splat \
-      -DHOST_ARCH=x64 \
-      -DGEODE_DONT_INSTALL_MODS=ON \
-    && cmake --build build --parallel \
-      && cp build/${MOD_ID}.geode /workspace/ \
-      && cp build/${MOD_ID}.pdb /workspace/
+RUN --mount=type=cache,target=/cpm-cache,id=cpm-win \
+    --mount=type=cache,target=/opt/sccache/cache,id=sccache-win \
+    --mount=type=bind,from=bindings,target=/bindings \
+    cmake --preset win-cache --presets-file /docker/CMakePresets.json \
+    && cmake --build --preset win-cache --presets-file /docker/CMakePresets.json \
+    && sccache --show-stats
 
-FROM scratch AS export-windows
-ARG MOD_ID
-COPY --from=build-windows /workspace/${MOD_ID}.geode .
-COPY --from=build-windows /workspace/${MOD_ID}.pdb .
+FROM scratch AS export-win
+COPY --from=build-win /workspace/build-win/*.geode .
+COPY --from=build-win /workspace/build-win/*.pdb .
+COPY --from=build-win /workspace/build-win/*.lib .
 
-# Combine
-FROM prevter/geode-sdk:windows-${SDK_VERSION} AS build-combine
-ARG MOD_ID
+
+FROM ghcr.io/geode-sdk/sdk:windows-$SDK_VERSION AS build-merge
 
 WORKDIR /workspace
 
-COPY --from=export-windows /${MOD_ID}.geode ${MOD_ID}.geode
-COPY --from=export-android32 /${MOD_ID}.geode ${MOD_ID}-a32.geode
-COPY --from=export-android64 /${MOD_ID}.geode ${MOD_ID}-a64.geode
-COPY --from=export-macos /${MOD_ID}.geode ${MOD_ID}-mac.geode
-COPY --from=export-ios /${MOD_ID}.geode ${MOD_ID}-ios.geode
+COPY --from=export-win /*.geode ./win
+COPY --from=export-android32 /*.geode ./android32
+COPY --from=export-android64 /*.geode ./android64
+COPY --from=export-mac /*.geode ./mac
+COPY --from=export-ios /*.geode ./ios
 
-RUN geode package merge ${MOD_ID}.geode ${MOD_ID}-a32.geode ${MOD_ID}-a64.geode ${MOD_ID}-mac.geode ${MOD_ID}-ios.geode
+RUN mapfile -d "" files < <(find . -type f -name "*.geode" -print0 | sort -z) \
+    && test "${#files[@]}" -gt 0 \
+    && mkdir -p output \
+    && geode package merge "${files[@]}" \
+    && cp "${files[0]}" output/
 
-FROM debian:bookworm-slim AS export-combine
-ARG MOD_ID
+FROM scratch AS export-merge
 
-WORKDIR /workspace/export
-COPY --from=build-combine /workspace/${MOD_ID}.geode .
-COPY --from=export-android32 /${MOD_ID}.android32.debug.so .
-COPY --from=export-android64 /${MOD_ID}.android64.debug.so .
-COPY --from=export-ios /${MOD_ID}.ios.debug.dylib .
-COPY --from=export-macos /${MOD_ID}.debug.dylib .
-COPY --from=export-windows /${MOD_ID}.pdb .
-
-WORKDIR /
-COPY extract.sh .
-RUN chmod +x /extract.sh
-ENTRYPOINT ["/extract.sh"]
+COPY --from=build-merge /workspace/output/*.geode .
+COPY --from=export-android32 /*.debug.so .
+COPY --from=export-android64 /*.debug.so .
+COPY --from=export-ios /*.debug.dylib .
+COPY --from=export-mac /*.debug.dylib .
+COPY --from=export-win /*.pdb .
+COPY --from=export-win /*.lib .

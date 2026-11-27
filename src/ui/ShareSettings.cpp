@@ -6,7 +6,6 @@
 #include <managers/FetchManager.hpp>
 #include <lavender/Lavender.hpp>
 #include <Geode/loader/Dispatch.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
 #include <hooks/ui/EditorPauseLayer.hpp>
 
 using namespace geode::prelude;
@@ -29,7 +28,7 @@ bool ShareSettings::init(LevelEntry* entry, LevelEditorLayer* editorLayer) {
 
     if (Mod::get()->getSavedValue<bool>("shown-share-popup-tutorial") == false) {
         auto popup = geode::createQuickPopup(
-            "Editor Collab", 
+            "Editor Collab",
             "Here you can <co>share your level</c> with others! Press <cg>Start Sharing</c>, and <cs>invite your friends</c> to join! "
             "You can specify <cb>Viewer</c>, <cl>Editor</c> or <cf>Admin</c> to assign what they can do in the level.",
             "OK", nullptr, 350.f, [this](FLAlertLayer* layer, bool btn2) {}, false
@@ -205,7 +204,7 @@ bool ShareSettings::init(LevelEntry* entry, LevelEditorLayer* editorLayer) {
     //                 new ui::MenuItemSpriteExtra {
     //                     .id = "general-access-change-button-left",
     //                     .callback = [this](auto*) {
-                            
+
     //                     },
     //                     .child = new ui::Sprite {
     //                         .frameName = "GJ_arrow_01_001.png",
@@ -234,7 +233,7 @@ bool ShareSettings::init(LevelEntry* entry, LevelEditorLayer* editorLayer) {
     //                 },
     //             },
     //         },
-            
+
     //     },
     // };
 
@@ -558,7 +557,7 @@ ui::Base* ShareSettings::generatePersonEntry(std::string name, DefaultSharingTyp
                             m_setting->removeUser(name);
                             if (auto child = m_peopleScrollLayer->getChildByIDRecursive(name + "-entry")) {
                                 child->removeFromParent();
-                            }   
+                            }
                             this->updateValues();
                         },
                         .child = new ui::Sprite {
@@ -619,7 +618,7 @@ void ShareSettings::startSharing(cocos2d::CCObject* sender) {
                 BrowserManager::get()->updateLevelEntry(m_editorLayer->m_level);
                 BrowserManager::get()->initializeKey(m_editorLayer->m_level, *m_entry);
                 BrowserManager::get()->saveLevel(m_editorLayer->m_level, true, true);
-                
+
                 auto token = WebManager::get()->getLoginToken();
                 Dispatch<std::string_view, uint32_t, GJGameLevel*, std::string_view>(
                     "alk.editor-collab/create-level").send(token, value.clientId, m_editorLayer->m_level, value.levelKey

@@ -67,3 +67,4 @@ build
 .clangd
 CMakePresets.json
 output/
+third_party/

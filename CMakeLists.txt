@@ -60,8 +60,6 @@ endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-CPMAddPackage("gh:GlobedGD/argon@1.5.1")
-
 CPMAddPackage("gh:tplgy/cppcodec#8019b8b")
 
 CPMAddPackage("gh:altalk23/lavender#main")
@@ -69,7 +67,6 @@ CPMAddPackage("gh:altalk23/lavender#main")
 target_link_libraries(${PROJECT_NAME}
     cppcodec
     Lavender
-    argon
 )
 
 setup_geode_mod(${PROJECT_NAME} EXTERNALS )
@@ -88,14 +85,12 @@ if (ANDROID)
 
 	      add_custom_command(
             TARGET "${PROJECT_NAME}" POST_BUILD
-            DEPENDS "${PROJECT_NAME}"
             COMMAND cp $<TARGET_FILE:${PROJECT_NAME}>
             ARGS "$<TARGET_FILE_BASE_NAME:${PROJECT_NAME}>${EDITOR_COLLAB_DEBUG_SUFFIX}"
         )
 
     		add_custom_command(
        			TARGET "${PROJECT_NAME}" POST_BUILD
-       			DEPENDS "${PROJECT_NAME}"
        			COMMAND $<$<CONFIG:release>:${CMAKE_STRIP}>
        			ARGS --strip-all $<TARGET_FILE:${PROJECT_NAME}>
     		)
@@ -113,14 +108,12 @@ elseif(APPLE)
 
         add_custom_command(
             TARGET "${PROJECT_NAME}" POST_BUILD
-            DEPENDS "${PROJECT_NAME}"
             COMMAND cp $<TARGET_FILE:${PROJECT_NAME}>
             ARGS "$<TARGET_FILE_BASE_NAME:${PROJECT_NAME}>${EDITOR_COLLAB_DEBUG_SUFFIX}"
         )
 
     		add_custom_command(
        			TARGET "${PROJECT_NAME}" POST_BUILD
-       			DEPENDS "${PROJECT_NAME}"
        			COMMAND $<$<CONFIG:release>:${CMAKE_STRIP}>
        			ARGS -x $<TARGET_FILE:${PROJECT_NAME}>
     		)

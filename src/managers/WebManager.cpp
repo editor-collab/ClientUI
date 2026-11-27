@@ -72,7 +72,7 @@ web::WebRequest WebManager::Impl::createRequest() const {
     req.userAgent(fmt::format("Editor Collab/{} (Geode/{}, Collab API/{})",
         Mod::get()->getVersion().toVString(), Loader::get()->getVersion().toVString(), "NaN"
     ));
-    req.timeout(std::chrono::seconds(10));
+    req.timeout(asp::Duration::fromSecs(10));
     return req;
 }
 

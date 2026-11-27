@@ -4,6 +4,7 @@
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 #include <utils/CryptoHelper.hpp>
+#include <dankmeme.argon/argon.hpp>
 
 using namespace tulip::editor;
 using namespace geode::prelude;
@@ -12,18 +13,18 @@ class AccountManager::Impl {
 public:
     Impl() = default;
     ~Impl() = default;
-    
+
     arc::Future<Result<std::string>> login(argon::AccountData accountData);
     Result<> logout();
     arc::Future<Result<uint32_t>> claimKey(std::string key);
 };
 
-arc::Future<Result<std::string>> AccountManager::Impl::login(argon::AccountData accountData) {  
+arc::Future<Result<std::string>> AccountManager::Impl::login(argon::AccountData accountData) {
     auto accountId = accountData.accountId;
     auto userId = accountData.userId;
-    auto username = accountData.username; 
+    auto username = accountData.username;
 
-    auto res = co_await argon::startAuth(std::move(accountData));
+    auto res = co_await argon::startAuth(/*std::move(accountData)*/);
     if (!res) {
         log::warn("Auth failed: {}", res.unwrapErr());
         co_return Err(std::move(res.unwrapErr()));
