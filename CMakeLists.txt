@@ -62,7 +62,7 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 CPMAddPackage("gh:tplgy/cppcodec#8019b8b")
 
-CPMAddPackage("gh:altalk23/lavender#main")
+CPMAddPackage("gh:altalk23/lavender#4d63d1b")
 
 target_link_libraries(${PROJECT_NAME}
     cppcodec
